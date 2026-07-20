@@ -1,0 +1,123 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User account registration details including specific roles (Player, Coach, Manager)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["Player", "Coach", "Manager"] },
+        "joinedAt": { "type": "string" },
+        "age": { "type": "number" },
+        "team": { "type": "string" },
+        "position": { "type": "string" },
+        "status": { "type": "string", "enum": ["Active", "Injured", "Inactive"] },
+        "phone": { "type": "string" },
+        "duesStatus": { "type": "string", "enum": ["Paid", "Pending", "Overdue"] },
+        "attendanceRate": { "type": "number" },
+        "goals": { "type": "number" },
+        "assists": { "type": "number" },
+        "specialization": { "type": "string" },
+        "license": { "type": "string" },
+        "hourlyRate": { "type": "number" },
+        "rating": { "type": "number" },
+        "experienceYears": { "type": "number" },
+        "subscriptionPlan": { "type": "string" }
+      },
+      "required": ["id", "name", "email", "role", "joinedAt"]
+    },
+    "PracticeSession": {
+      "title": "Practice Session",
+      "description": "Scheduled sports practice or training session",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "field": { "type": "string" },
+        "team": { "type": "string" },
+        "drillType": { "type": "string" },
+        "description": { "type": "string" },
+        "coachId": { "type": "string" },
+        "coachName": { "type": "string" },
+        "attendeesCount": { "type": "number" },
+        "maxAttendees": { "type": "number" },
+        "status": { "type": "string", "enum": ["Scheduled", "Completed", "Cancelled"] }
+      },
+      "required": ["id", "title", "date", "time", "field", "team", "drillType", "coachId", "coachName", "status"]
+    },
+    "CoachMessage": {
+      "title": "Coach Announcement",
+      "description": "Shared message or announcement posted on the coach collaborative forum",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderRole": { "type": "string" },
+        "topic": { "type": "string" },
+        "content": { "type": "string" },
+        "timestamp": { "type": "string" }
+      },
+      "required": ["id", "senderName", "senderRole", "content", "timestamp"]
+    },
+    "ScrimmageRequest": {
+      "title": "Scrimmage Match Request",
+      "description": "Requested or scheduled scrimmage training match against regional opponent clubs",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "opponentTeam": { "type": "string" },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "location": { "type": "string" },
+        "contactPerson": { "type": "string" },
+        "contactEmail": { "type": "string" },
+        "notes": { "type": "string" },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Declined"] },
+        "scrimmageType": { "type": "string", "enum": ["Practice Match", "Joint Training", "Friendly Scrimmage"] }
+      },
+      "required": ["id", "opponentTeam", "date", "time", "location", "contactPerson", "contactEmail", "status", "scrimmageType"]
+    },
+    "PaymentRecord": {
+      "title": "Payment Record",
+      "description": "Billing audit or payment confirmation history of club dues",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string" },
+        "type": { "type": "string", "enum": ["Membership", "Training Gear", "Camp Registration", "Coach Session"] },
+        "paymentMethod": { "type": "string" },
+        "status": { "type": "string", "enum": ["Completed", "Pending", "Refunded"] }
+      },
+      "required": ["id", "userId", "userName", "amount", "date", "type", "paymentMethod", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Information and role specifications of a registered member"
+    },
+    "/practices/{practiceId}": {
+      "schema": "PracticeSession",
+      "description": "Scheduled tactical drill sessions"
+    },
+    "/messages/{messageId}": {
+      "schema": "CoachMessage",
+      "description": "Coach announcement message board posts"
+    },
+    "/scrimmages/{scrimmageId}": {
+      "schema": "ScrimmageRequest",
+      "description": "Scrimmage fixture proposals and match states"
+    },
+    "/payments/{paymentId}": {
+      "schema": "PaymentRecord",
+      "description": "Historical transactions log of sports membership dues"
+    }
+  }
+}

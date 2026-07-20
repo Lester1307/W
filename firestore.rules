@@ -1,0 +1,93 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper: is user authenticated
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    // Helper: get user record from firestore
+    function getUser(userId) {
+      return get(/databases/$(database)/documents/users/$(userId)).data;
+    }
+
+    // Helper: has a specific role
+    function hasRole(role) {
+      return isAuth() && (
+        getUser(request.auth.uid).role == role || 
+        (request.resource != null && request.resource.data.role == role)
+      );
+    }
+
+    // Users Collection
+    match /users/{userId} {
+      allow read: if isAuth();
+      allow create, update: if isAuth() && (request.auth.uid == userId || getUser(request.auth.uid).role == 'Manager');
+      allow delete: if isAuth() && getUser(request.auth.uid).role == 'Manager';
+    }
+
+    // Practices Collection
+    match /practices/{practiceId} {
+      allow read: if isAuth();
+      allow create, update, delete: if isAuth() && (
+        getUser(request.auth.uid).role == 'Coach' || 
+        getUser(request.auth.uid).role == 'Manager' ||
+        // Allow players to update attendeesCount (RSVP check-in)
+        (getUser(request.auth.uid).role == 'Player' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['attendeesCount']))
+      );
+    }
+
+    // Messages Collection
+    match /messages/{messageId} {
+      allow read: if isAuth();
+      allow create, update, delete: if isAuth() && (
+        getUser(request.auth.uid).role == 'Coach' || 
+        getUser(request.auth.uid).role == 'Manager'
+      );
+    }
+
+    // Scrimmages Collection
+    match /scrimmages/{scrimmageId} {
+      allow read: if isAuth();
+      allow create, update, delete: if isAuth() && (
+        getUser(request.auth.uid).role == 'Coach' || 
+        getUser(request.auth.uid).role == 'Manager'
+      );
+    }
+
+    // Payments Collection
+    match /payments/{paymentId} {
+      allow read: if isAuth() && (
+        getUser(request.auth.uid).role == 'Manager' || 
+        resource.data.userId == request.auth.uid
+      );
+      allow create: if isAuth() && (
+        getUser(request.auth.uid).role == 'Manager' || 
+        request.resource.data.userId == request.auth.uid
+      );
+      allow update, delete: if isAuth() && getUser(request.auth.uid).role == 'Manager';
+    }
+
+    // Players Collection
+    match /players/{playerId} {
+      allow read: if isAuth();
+      allow create, update: if isAuth() && (
+        getUser(request.auth.uid).role == 'Manager' || 
+        request.auth.uid == playerId
+      );
+      allow delete: if isAuth() && getUser(request.auth.uid).role == 'Manager';
+    }
+
+    // Coaches Collection
+    match /coaches/{coachId} {
+      allow read: if isAuth();
+      allow create, update, delete: if isAuth() && getUser(request.auth.uid).role == 'Manager';
+    }
+
+    // Plans Collection
+    match /plans/{planId} {
+      allow read: if isAuth();
+      allow create, update, delete: if isAuth() && getUser(request.auth.uid).role == 'Manager';
+    }
+  }
+}

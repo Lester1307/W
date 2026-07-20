@@ -1,0 +1,6 @@
+{
+  "name": "ClubManager Pro",
+  "description": "Interactive sports club management app for athletes, coaches, and managers with custom playbook board, scrimmage scheduling, and subscription payment center.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
